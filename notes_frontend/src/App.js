@@ -1,48 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import logo from './logo.svg';
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
+import Layout from './components/Layout';
+import NotesList from './components/NotesList';
+import NoteEditor from './components/NoteEditor';
+import Healthcheck from './Healthcheck';
+import { NotesProvider } from './context/NotesContext';
 
 // PUBLIC_INTERFACE
 function App() {
-  const [theme, setTheme] = useState('light');
-
-  // Effect to apply theme to document element
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  // PUBLIC_INTERFACE
-  const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
-  };
-
+  /** Root application that sets up routing and context providers. */
+  const healthPath = process.env.REACT_APP_HEALTHCHECK_PATH || '/healthz';
   return (
-    <div className="App">
-      <header className="App-header">
-        <button 
-          className="theme-toggle" 
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {theme === 'light' ? '🌙 Dark' : '☀️ Light'}
-        </button>
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <p>
-          Current theme: <strong>{theme}</strong>
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <NotesProvider>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<NotesList />} />
+            <Route path="/new" element={<NoteEditor />} />
+            <Route path="/notes/:id" element={<NoteEditor />} />
+            <Route path={healthPath} element={<Healthcheck />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </NotesProvider>
+    </BrowserRouter>
   );
 }
 
